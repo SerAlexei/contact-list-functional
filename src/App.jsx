@@ -1,28 +1,26 @@
 import { useEffect, useState } from "react";
-import { nanoid } from "nanoid";
 import ContactList from "./components/ContactList/ContactList";
 import ContactForm from "./components/ContactForm/ContactForm";
 
-const STORAGE_KEY = "contacts";
+import api from "./api/contact-service";
 
-function getFromStorage() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    return Array.isArray(saved) ? saved : [];
-  } catch {
-    return [];
-  }
-}
 
 function App() {
-  const [arrContacts, setArrContacts] = useState(getFromStorage);
+  const [arrContacts, setArrContacts] = useState([]);
   const [currentContact, setCurrentContact] = useState(null);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(arrContacts));
-  }, [arrContacts]);
+    api.get("/").then(({ data }) => {
+      if (!data) {
+        setArrContacts([]);
+      } else {
+        setArrContacts(data);
+      }
+    });
+  }, []);
 
   function handleSaveContact(contactData) {
+
     if (contactData.id) {
       const updatedContact = { ...contactData };
       const nextContacts = arrContacts.map((item) =>
@@ -30,18 +28,30 @@ function App() {
       );
       setArrContacts(nextContacts);
       setCurrentContact(null);
+
+      api.put(`/${contactData.id}`, contactData).then(({ data }) => {
+        console.log(data);
+        setArrContacts((prevState) =>
+          prevState.map((contact) =>
+            contact.id != contactData.id ? contact : contactData,
+          ),
+        );
+      });
     } else {
-      const newContact = {
-        ...contactData,
-        id: nanoid(),
-      };
-      const nextContacts = [...arrContacts, newContact];
-      setArrContacts(nextContacts);
-      setCurrentContact(null);
+      api.post("/", contactData).then((response) => {
+        const nextContacts = [...arrContacts, response.data];
+        setArrContacts(nextContacts);
+        setCurrentContact(null);
+      });
     }
   }
 
   function handleDeleteContact(id) {
+
+    api.delete(
+      `/${id}`
+    );
+
     setArrContacts((prevState) =>
       prevState.filter((contact) => contact.id !== id),
     );
