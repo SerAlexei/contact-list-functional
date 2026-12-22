@@ -4,7 +4,6 @@ import ContactForm from "./components/ContactForm/ContactForm";
 
 import api from "./api/contact-service";
 
-
 function App() {
   const [arrContacts, setArrContacts] = useState([]);
   const [currentContact, setCurrentContact] = useState(null);
@@ -20,22 +19,19 @@ function App() {
   }, []);
 
   function handleSaveContact(contactData) {
-
-    if (contactData.id) {
+    if (contactData.id) {contact-list-functional-with-axios
       const updatedContact = { ...contactData };
       const nextContacts = arrContacts.map((item) =>
         item.id === updatedContact.id ? updatedContact : item,
       );
-      setArrContacts(nextContacts);
-      setCurrentContact(null);
+      setArrContacts((prevState) =>
+        prevState.map((contact) =>
+          contact.id != contactData.id ? contact : contactData,
+        ),
+      );
 
       api.put(`/${contactData.id}`, contactData).then(({ data }) => {
-        console.log(data);
-        setArrContacts((prevState) =>
-          prevState.map((contact) =>
-            contact.id != contactData.id ? contact : contactData,
-          ),
-        );
+        updatedContact;
       });
     } else {
       api.post("/", contactData).then((response) => {
@@ -47,10 +43,7 @@ function App() {
   }
 
   function handleDeleteContact(id) {
-
-    api.delete(
-      `/${id}`
-    );
+    api.delete(`/${id}`);
 
     setArrContacts((prevState) =>
       prevState.filter((contact) => contact.id !== id),
