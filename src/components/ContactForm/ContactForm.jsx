@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-
+import { useState, useEffect } from "react";
 import "./ContactForm.css";
 
 const INITIAL_STATE = {
@@ -10,30 +9,16 @@ const INITIAL_STATE = {
   phone: "",
 };
 
-function getInitialForm(currentContact) {
-  if (!currentContact) {
-    return { ...INITIAL_STATE };
-  }
-
-  return {
-    id: currentContact.id || "",
-    firstName: currentContact.firstName || "",
-    lastName: currentContact.lastName || "",
-    email: currentContact.email || "",
-    phone: currentContact.phone || "",
-  };
-}
-
 export const ContactForm = ({ currentContact, onSave, onDelete }) => {
-  const [form, setForm] = useState(() => getInitialForm(currentContact));
-  const currentId = currentContact?.id ?? "";
-  const [prevId, setPrevId] = useState(currentId);
-  if (currentId !== prevId) {
-    setPrevId(currentId);
-    setForm(getInitialForm(currentContact));
-  }
+  const [form, setForm] = useState({ ...INITIAL_STATE, ...currentContact });
 
-  const isEditing = Boolean(form.id);
+  useEffect(() => {
+    if (!currentContact) {
+      setForm({ ...INITIAL_STATE });
+    } else {
+      setForm({ ...currentContact });
+    }
+  }, [currentContact]);
 
   const onInputChange = (event) => {
     const { name, value } = event.target;
@@ -49,17 +34,9 @@ export const ContactForm = ({ currentContact, onSave, onDelete }) => {
 
   const onFormSubmit = (event) => {
     event.preventDefault();
-    const isEditing = Boolean(form.id);
-
-    onSave({
-      id: form.id,
-      firstName: form.firstName,
-      lastName: form.lastName,
-      email: form.email,
-      phone: form.phone,
-    });
-
-    if (!isEditing) {
+    const { id, firstName, lastName, email, phone } = form;
+    onSave({ id, firstName, lastName, email, phone });
+    if(!currentContact){
       setForm({ ...INITIAL_STATE });
     }
   };
@@ -146,8 +123,8 @@ export const ContactForm = ({ currentContact, onSave, onDelete }) => {
         </button>
       </div>
 
-      <button className="btn">Save</button>
-      {isEditing && (
+      <button className="btn">{currentContact ? "Update" : "Save"}</button>
+      {currentContact && (
         <button type="button" className="btn" onClick={onDeleteContact}>
           Delete
         </button>

@@ -1,4 +1,3 @@
-import { Component } from "react";
 import "./ContactItem.css";
 
 export const ContactItem = ({ contact, onDelete, onSelectContact }) => {
@@ -10,7 +9,6 @@ export const ContactItem = ({ contact, onDelete, onSelectContact }) => {
   };
 
   const handleDoubleClick = () => {
-    console.log("double click", id);
     onSelectContact(id);
   };
 

@@ -3,24 +3,34 @@ import { nanoid } from "nanoid";
 import ContactList from "./components/ContactList/ContactList";
 import ContactForm from "./components/ContactForm/ContactForm";
 
-const STORAGE_KEY = "contacts";
-
-function getFromStorage() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    return Array.isArray(saved) ? saved : [];
-  } catch {
-    return [];
-  }
-}
+const INITIAL_STATE = {
+  id: "",
+  firstName: "",
+  lastName: "",
+  email: "",
+  phone: "",
+};
 
 function App() {
-  const [arrContacts, setArrContacts] = useState(getFromStorage);
-  const [currentContact, setCurrentContact] = useState(null);
+  const [arrContacts, setArrContacts] = useState([]);
+  const [currentContact, setCurrentContact] = useState(INITIAL_STATE);
+  const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(arrContacts));
-  }, [arrContacts]);
+    const contacts = JSON.parse(localStorage.getItem("contacts"));
+    if (!contacts) {
+      setArrContacts([]);
+    } else {
+      setArrContacts(contacts);
+    }
+    setIsLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (isLoaded) {
+      localStorage.setItem("contacts", JSON.stringify(arrContacts));
+    }
+  }, [arrContacts, isLoaded]);
 
   function handleSaveContact(contactData) {
     if (contactData.id) {
@@ -29,7 +39,6 @@ function App() {
         item.id === updatedContact.id ? updatedContact : item,
       );
       setArrContacts(nextContacts);
-      setCurrentContact(null);
     } else {
       const newContact = {
         ...contactData,
@@ -37,7 +46,6 @@ function App() {
       };
       const nextContacts = [...arrContacts, newContact];
       setArrContacts(nextContacts);
-      setCurrentContact(null);
     }
   }
 
